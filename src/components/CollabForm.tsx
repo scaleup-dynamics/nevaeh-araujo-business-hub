@@ -1,14 +1,23 @@
 import { useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { BUDGET_RANGES, COLLAB_TYPES } from '@/data/storefront';
+import { useLanguage } from '@/i18n/LanguageContext';
 import { cn } from '@/lib/utils';
 import { Field, Pill, inputClass } from '@/components/ui';
 
 export function CollabForm({
   onSuccess,
+  onSubmitDetails,
 }: {
   onSuccess?: (brandName: string) => void;
+  onSubmitDetails?: (info: {
+    brandName: string;
+    collabType: string;
+    budget: string;
+    contact: string;
+  }) => void;
 }) {
+  const { t } = useLanguage();
   const [brandName, setBrandName] = useState('');
   const [collabType, setCollabType] = useState('');
   const [budget, setBudget] = useState('');
@@ -25,8 +34,15 @@ export function CollabForm({
     e.preventDefault();
     if (!isValid) return;
     const submittedBrand = brandName.trim();
+    const submittedContact = contact.trim();
     setSubmitted(true);
     onSuccess?.(submittedBrand);
+    onSubmitDetails?.({
+      brandName: submittedBrand,
+      collabType,
+      budget,
+      contact: submittedContact,
+    });
   };
 
   const resetForm = () => {
@@ -44,17 +60,17 @@ export function CollabForm({
           <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
           <div>
             <p className="text-sm font-semibold text-emerald-900">
-              Inquiry sent for {brandName.trim()}
+              {t.gloss.sentTitle(brandName.trim())}
             </p>
             <p className="mt-1 text-xs leading-relaxed text-emerald-800">
-              Nevaeh reviews brand promo, event, and partnership requests within 48 hours.
+              {t.gloss.sentBody}
             </p>
             <button
               type="button"
               onClick={resetForm}
               className="mt-3 text-xs font-semibold text-emerald-900 underline underline-offset-2 hover:opacity-80"
             >
-              Send another inquiry
+              {t.gloss.sendAnother}
             </button>
           </div>
         </div>
@@ -64,18 +80,18 @@ export function CollabForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <Field label="Brand Name">
+      <Field label={t.gloss.brandName}>
         <input
           className={inputClass}
           value={brandName}
           onChange={(e) => setBrandName(e.target.value)}
-          placeholder="Your brand or event name"
+          placeholder={t.gloss.brandPlaceholder}
         />
       </Field>
 
       <div>
         <span className="mb-1.5 block text-xs font-semibold text-taupe">
-          Collab Type
+          {t.gloss.collabType}
         </span>
         <div className="flex flex-wrap gap-2">
           {COLLAB_TYPES.map((type) => (
@@ -92,7 +108,7 @@ export function CollabForm({
 
       <div>
         <span className="mb-1.5 block text-xs font-semibold text-taupe">
-          Budget Range
+          {t.gloss.budgetRange}
         </span>
         <div className="grid grid-cols-2 gap-2">
           {BUDGET_RANGES.map((range) => (
@@ -108,12 +124,12 @@ export function CollabForm({
         </div>
       </div>
 
-      <Field label="Email or Instagram Handle">
+      <Field label={t.gloss.contactLabel}>
         <input
           className={inputClass}
           value={contact}
           onChange={(e) => setContact(e.target.value)}
-          placeholder="you@brand.com or @handle"
+          placeholder={t.gloss.contactPlaceholder}
         />
       </Field>
 
@@ -127,7 +143,7 @@ export function CollabForm({
             : 'cursor-not-allowed bg-taupe/35'
         )}
       >
-        Submit Collab Inquiry
+        {t.gloss.submitCollab}
       </button>
     </form>
   );

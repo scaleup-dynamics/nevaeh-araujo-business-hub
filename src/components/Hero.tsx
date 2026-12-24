@@ -1,6 +1,8 @@
-import { Candy, Facebook, Handshake, Instagram } from 'lucide-react';
+import { Candy, Facebook, Handshake, Instagram, LayoutDashboard } from 'lucide-react';
 import { EditorialImage, GlassCard } from '@/components/ui';
 import { IMAGES, SOCIALS } from '@/data/storefront';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { useDemoStore } from '@/store/DemoStoreContext';
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -55,16 +57,21 @@ export function Hero({
   onSweetsAction,
   onCollabAction,
   onSelectBrand,
+  onOpenFounder,
 }: {
   onSweetsAction: () => void;
   onCollabAction: () => void;
   onSelectBrand?: (id: 'sweets' | 'hair' | 'flowers' | 'gloss') => void;
+  onOpenFounder?: () => void;
 }) {
+  const { t } = useLanguage();
+  const { liveCount } = useDemoStore();
+
   const brandIndex = [
-    { num: '01', label: 'DamGudSweets', id: 'sweets' as const },
-    { num: '02', label: 'Hair & Beauty', id: 'hair' as const },
+    { num: '01', label: t.nav.sweets, id: 'sweets' as const },
+    { num: '02', label: t.nav.hair, id: 'hair' as const },
     { num: '03', label: 'Eternal Bouquets', id: 'flowers' as const },
-    { num: '04', label: 'Lip Gloss', id: 'gloss' as const },
+    { num: '04', label: t.nav.gloss, id: 'gloss' as const },
   ];
 
   return (
@@ -84,14 +91,14 @@ export function Hero({
               Nevaeh Araujo
             </h1>
             <p className="mt-1 text-[11px] font-medium leading-snug text-white/90">
-              Houston, TX • Licensed Cosmetologist • Multi-Brand Founder
+              {t.hero.subtitle}
             </p>
           </div>
         </div>
 
         <div className="ds-card-pad">
           <p className="text-[13px] font-medium leading-relaxed text-taupe">
-            Latina &amp; Mother-Daughter Owned • U.S. Shipping &amp; HTX Local
+            {t.hero.bioLine}
           </p>
 
           <div className="mt-4 grid grid-cols-4 gap-1.5">
@@ -118,7 +125,7 @@ export function Hero({
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full bg-ink px-4 py-3 text-xs font-semibold text-white whitespace-nowrap shadow-md shadow-ink/15 transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-1 sm:w-auto sm:flex-1"
             >
               <Candy className="h-3.5 w-3.5 shrink-0" />
-              Order DamGudSweets
+              {t.hero.ctaSweets}
             </button>
             <button
               type="button"
@@ -126,16 +133,32 @@ export function Hero({
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-terracotta/40 bg-blush/65 px-4 py-3 text-xs font-semibold text-ink whitespace-nowrap transition-all hover:bg-blush active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta sm:w-auto sm:flex-1"
             >
               <Handshake className="h-3.5 w-3.5 shrink-0 text-terracotta" />
-              Promos &amp; Collabs
+              {t.hero.ctaCollabs}
             </button>
           </div>
 
+          {onOpenFounder && (
+            <button
+              type="button"
+              onClick={onOpenFounder}
+              className="mt-3 flex min-h-[38px] w-full items-center justify-center gap-2 rounded-full border border-linen bg-champagne px-3.5 py-2 text-[11px] font-semibold text-ink transition-all hover:border-terracotta/60 active:scale-[0.98]"
+            >
+              <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-terracotta" />
+              <span>{t.nav.founderView}</span>
+              {liveCount > 0 && (
+                <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                  {liveCount}
+                </span>
+              )}
+            </button>
+          )}
+
           <div className="mt-4 flex items-center justify-between border-t border-linen/70 pt-3.5 text-[11px] font-medium text-taupe">
-            <span className="whitespace-nowrap">4 Houston Brands</span>
+            <span className="whitespace-nowrap">{t.hero.brandsCount}</span>
             <span aria-hidden="true" className="text-taupe/50">•</span>
-            <span className="whitespace-nowrap">2.3K+ Audience</span>
+            <span className="whitespace-nowrap">{t.hero.audienceShort}</span>
             <span aria-hidden="true" className="text-taupe/50">•</span>
-            <span className="whitespace-nowrap">Se Habla Español</span>
+            <span className="whitespace-nowrap">{t.hero.bilingual}</span>
           </div>
         </div>
       </GlassCard>
@@ -145,18 +168,16 @@ export function Hero({
         <div className="flex flex-col justify-between py-2 lg:py-4">
           <div>
             <p className="text-xs font-semibold tracking-wide text-terracotta">
-              Houston, TX • Multi-Brand Digital Flagship
+              {t.hero.eyebrow}
             </p>
             <h1 className="ds-display mt-3 font-semibold text-ink text-balance">
               Nevaeh Araujo
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-taupe lg:mt-4 lg:text-base">
-              Licensed cosmetologist and founder of four Houston favorites. Shop handcrafted
-              chamoy candy, book silk press hair appointments, customize Eternal Bouquets,
-              and discover signature lip glosses in one unified house.
+              {t.hero.description}
             </p>
             <p className="mt-3 text-xs font-medium text-taupe">
-              Latina &amp; Mother-Daughter Owned • Se Habla Español • U.S. Shipping &amp; HTX Local
+              {t.hero.bioLine}
             </p>
 
             <div className="mt-6 flex flex-wrap items-center gap-3 lg:mt-8">
@@ -166,7 +187,7 @@ export function Hero({
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full bg-ink px-6 py-3 text-sm font-semibold text-white whitespace-nowrap shadow-lg shadow-ink/15 transition-all hover:opacity-90 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 lg:min-h-[50px] lg:px-7"
               >
                 <Candy className="h-4 w-4 shrink-0" />
-                Order DamGudSweets
+                {t.hero.ctaSweets}
               </button>
               <button
                 type="button"
@@ -174,9 +195,25 @@ export function Hero({
                 className="inline-flex min-h-[46px] items-center justify-center gap-2 rounded-full border border-linen bg-white/90 px-5 py-3 text-sm font-semibold text-ink whitespace-nowrap transition-all hover:border-terracotta hover:text-terracotta active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta lg:min-h-[50px] lg:px-6"
               >
                 <Handshake className="h-4 w-4 shrink-0 text-terracotta" />
-                Promos &amp; Collabs
+                {t.hero.ctaCollabs}
               </button>
             </div>
+
+            {onOpenFounder && (
+              <button
+                type="button"
+                onClick={onOpenFounder}
+                className="mt-4 inline-flex items-center gap-2 rounded-full border border-linen/90 bg-white/75 px-3.5 py-1.5 text-xs font-semibold text-taupe transition-all hover:border-terracotta/60 hover:text-ink lg:hidden"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-terracotta" />
+                <span>{t.nav.founderView}</span>
+                {liveCount > 0 && (
+                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                    {liveCount}
+                  </span>
+                )}
+              </button>
+            )}
           </div>
 
           <div className="mt-8 space-y-5 lg:mt-10 lg:space-y-6">
@@ -216,7 +253,7 @@ export function Hero({
                 ))}
               </div>
               <span className="text-xs font-medium text-taupe whitespace-nowrap">
-                2.3K+ Engaged Houston Audience
+                {t.hero.audience}
               </span>
             </div>
           </div>
@@ -236,7 +273,7 @@ export function Hero({
                 Nevaeh Araujo
               </p>
               <p className="mt-0.5 text-[11px] font-medium text-white/85 lg:text-xs">
-                Founder &amp; Licensed Cosmetologist • Houston, TX
+                {t.hero.founderCaption}
               </p>
             </div>
             <span className="text-[11px] font-semibold tracking-wide text-white/90 whitespace-nowrap">

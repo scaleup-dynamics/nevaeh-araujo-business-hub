@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Check,
   ChevronRight,
@@ -6,6 +6,7 @@ import {
   PartyPopper,
   RotateCcw,
   ShoppingBag,
+  Sparkles,
   Store,
   Truck,
 } from 'lucide-react';
@@ -30,6 +31,8 @@ import {
   type MixSelection,
   type SweetsMode,
 } from '@/lib/storefrontLogic';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { useDemoStore } from '@/store/DemoStoreContext';
 import { cn } from '@/lib/utils';
 import {
   ConfirmBanner,
@@ -42,6 +45,9 @@ import {
   inputClass,
 } from '@/components/ui';
 
+const CROSS_SELL_PRICE = 14;
+const CROSS_SELL_LABEL = 'Champagne Shimmer Gloss (+$14)';
+
 const initialMix: MixSelection = {
   bases: [],
   flavor: '',
@@ -51,6 +57,8 @@ const initialMix: MixSelection = {
 };
 
 export function SweetsModule() {
+  const { t } = useLanguage();
+  const { soldOut, addRecord } = useDemoStore();
   const [mode, setMode] = useState<SweetsMode>('mix');
   const [mix, setMix] = useState<MixSelection>(initialMix);
   const [platterId, setPlatterId] = useState<string>('');
@@ -60,10 +68,20 @@ export function SweetsModule() {
   const [name, setName] = useState('');
   const [zip, setZip] = useState('');
   const [fulfillment, setFulfillment] = useState<FulfillmentMethod>('pickup');
+  const [addGloss, setAddGloss] = useState(false);
+
+  const mangoSoldOut = Boolean(soldOut['mango-rimdip']);
+
+  useEffect(() => {
+    if (mangoSoldOut && mix.flavor === 'Mango') {
+      setMix((m) => ({ ...m, flavor: '' }));
+    }
+  }, [mangoSoldOut, mix.flavor]);
 
   const mixDone = isMixComplete(mix);
   const missingSteps = useMemo(() => getMixMissingSteps(mix), [mix]);
   const total = calculateSweetsTotal(mode, mix, platterId);
+  const effectiveTotal = total + (addGloss ? CROSS_SELL_PRICE : 0);
   const canReview = mode === 'mix' ? mixDone : Boolean(platterId);
 
   const previewText = useMemo(
@@ -76,6 +94,11 @@ export function SweetsModule() {
     [mode, mix, platterId]
   );
 
+  const effectiveOrderLines = useMemo(
+    () => (addGloss ? [...orderLines, CROSS_SELL_LABEL] : orderLines),
+    [orderLines, addGloss]
+  );
+
   const hasAnySelection =
     mode === 'platters'
       ? Boolean(platterId)
@@ -85,12 +108,31 @@ export function SweetsModule() {
   const canConfirm = name.trim().length > 1 && zipValid;
 
   const dmSummary = buildSweetsDmSummary({
-    orderLines,
+    orderLines: effectiveOrderLines,
     name,
     fulfillment,
     zip,
-    total,
+    total: effectiveTotal,
   });
+
+  const handleConfirmOrder = () => {
+    if (!canConfirm) return;
+    const summaryText = addGloss
+      ? `${previewText} + Champagne Shimmer Gloss`
+      : previewText;
+    const deliveryMeta =
+      fulfillment === 'pickup'
+        ? 'HTX Local Pickup'
+        : `U.S. Shipping • ZIP ${zip.trim()}`;
+    addRecord({
+      kind: 'sweets',
+      customer: name.trim(),
+      summary: summaryText,
+      meta: deliveryMeta,
+      amount: effectiveTotal,
+    });
+    setPlaced(true);
+  };
 
   const resetAll = () => {
     setPlaced(false);
@@ -99,6 +141,7 @@ export function SweetsModule() {
     setName('');
     setZip('');
     setFulfillment('pickup');
+    setAddGloss(false);
     setMix(initialMix);
     setPlatterId('');
   };
@@ -123,7 +166,7 @@ export function SweetsModule() {
   return (
     <section id="sweets" className="section-scroll">
       <SectionHeading
-        eyebrow="Flagship Candy Bar"
+        eyebrow={t.sweets.eyebrow}
         title="DamGudSweets"
         handle="@damgudsweets"
       />
@@ -131,13 +174,13 @@ export function SweetsModule() {
         {/* Adaptive Mode Header Bar */}
         <div className="flex flex-col gap-3 border-b border-linen bg-champagne/60 px-4 py-3 md:px-6 md:py-4 lg:flex-row lg:items-center lg:justify-between lg:px-8">
           <span className="inline-flex w-fit items-center rounded-full bg-crimson px-3 py-1 text-[10px] font-semibold text-white shadow-sm sm:whitespace-nowrap md:text-[11px]">
-            Mother &amp; Daughter Owned • Se Habla Español • U.S. Shipping Only
+            {t.sweets.badge}
           </span>
           <div className="grid grid-cols-2 gap-1 rounded-full bg-blush/80 p-1 lg:w-auto lg:min-w-[300px]">
             {(
               [
-                { id: 'mix', label: 'Build Custom Mix' },
-                { id: 'platters', label: 'Catering Platters' },
+                { id: 'mix', label: t.sweets.modeMix },
+                { id: 'platters', label: t.sweets.modePlatters },
               ] as const
             ).map(({ id, label }) => (
               <button
@@ -170,8 +213,7 @@ export function SweetsModule() {
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
               <div className="absolute inset-x-0 bottom-0 p-4 md:p-6 lg:p-8">
                 <p className="max-w-md text-xs leading-relaxed text-white/95 md:text-sm">
-                  Small-batch Mexican chamoy candies handcrafted in Houston. Build your custom
-                  cup, tub, or party jar with your favorite mix, rimdip, and heat level.
+                  {t.sweets.intro}
                 </p>
               </div>
             </div>
@@ -182,9 +224,9 @@ export function SweetsModule() {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-crimson text-[11px] font-bold text-white tabular-nums">
                     1
                   </span>
-                  Pick Candy Base
+                  {t.sweets.step1}
                   <span className="ml-auto text-[11px] font-medium text-taupe">
-                    Multi-select
+                    {t.sweets.multiSelect}
                   </span>
                 </p>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -207,19 +249,37 @@ export function SweetsModule() {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-crimson text-[11px] font-bold text-white tabular-nums">
                     2
                   </span>
-                  Chamoy Rimdip Flavor
+                  {t.sweets.step2}
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {RIMDIP_FLAVORS.map((flavor) => (
-                    <Pill
-                      key={flavor}
-                      tone="crimson"
-                      selected={mix.flavor === flavor}
-                      onClick={() => setMix((m) => ({ ...m, flavor }))}
-                    >
-                      {flavor}
-                    </Pill>
-                  ))}
+                  {RIMDIP_FLAVORS.map((flavor) => {
+                    const isOut = flavor === 'Mango' && mangoSoldOut;
+                    if (isOut) {
+                      return (
+                        <button
+                          key={flavor}
+                          type="button"
+                          disabled
+                          className="inline-flex min-h-[40px] cursor-not-allowed items-center gap-1.5 rounded-full border border-linen bg-champagne/90 px-4 py-2 text-xs font-semibold text-taupe/70 line-through"
+                        >
+                          <span>{flavor}</span>
+                          <span className="no-underline rounded-full bg-ink/10 px-1.5 py-0.5 text-[9px] font-bold text-ink">
+                            {t.sweets.soldOut}
+                          </span>
+                        </button>
+                      );
+                    }
+                    return (
+                      <Pill
+                        key={flavor}
+                        tone="crimson"
+                        selected={mix.flavor === flavor}
+                        onClick={() => setMix((m) => ({ ...m, flavor }))}
+                      >
+                        {flavor}
+                      </Pill>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -228,11 +288,13 @@ export function SweetsModule() {
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-crimson text-[11px] font-bold text-white tabular-nums">
                     3
                   </span>
-                  Texture &amp; Heat Level
+                  {t.sweets.step3}
                 </p>
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2 lg:gap-4">
                   <div>
-                    <p className="mb-1.5 text-[11px] font-medium text-taupe">Texture</p>
+                    <p className="mb-1.5 text-[11px] font-medium text-taupe">
+                      {t.sweets.texture}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {TEXTURES.map((texture) => (
                         <Pill
@@ -247,7 +309,9 @@ export function SweetsModule() {
                     </div>
                   </div>
                   <div>
-                    <p className="mb-1.5 text-[11px] font-medium text-taupe">Taste</p>
+                    <p className="mb-1.5 text-[11px] font-medium text-taupe">
+                      {t.sweets.taste}
+                    </p>
                     <div className="flex flex-wrap gap-2">
                       {TASTES.map((taste) => (
                         <Pill
@@ -265,7 +329,9 @@ export function SweetsModule() {
               </div>
 
               <div>
-                <p className="mb-2.5 text-sm font-semibold text-ink">Select Size</p>
+                <p className="mb-2.5 text-sm font-semibold text-ink">
+                  {t.sweets.selectSize}
+                </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
                   {SWEET_SIZES.map((s) => {
                     const active = mix.sizeId === s.id;
@@ -302,10 +368,8 @@ export function SweetsModule() {
           <div className="ds-card-pad animate-section-in">
             <div className="mb-4 flex flex-col gap-2 md:mb-6 md:flex-row md:items-end md:justify-between">
               <div>
-                <h3 className="ds-h3 font-semibold text-ink">Event &amp; Party Catering Platters</h3>
-                <p className="mt-1 text-sm text-taupe">
-                  Ready-to-serve Houston chamoy spreads and tasting packs for birthdays, showers, and celebrations.
-                </p>
+                <h3 className="ds-h3 font-semibold text-ink">{t.sweets.plattersTitle}</h3>
+                <p className="mt-1 text-sm text-taupe">{t.sweets.plattersSubtitle}</p>
               </div>
             </div>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3 lg:gap-5">
@@ -328,11 +392,11 @@ export function SweetsModule() {
                       <div className="flex min-h-[24px] items-center justify-between gap-2">
                         {p.popular ? (
                           <span className="inline-block rounded-full bg-crimson px-2.5 py-0.5 text-[10px] font-semibold text-white">
-                            Most Popular
+                            {t.sweets.mostPopular}
                           </span>
                         ) : (
                           <span className="text-[10px] font-semibold tracking-wide text-taupe">
-                            Catering Pack
+                            {t.sweets.cateringPack}
                           </span>
                         )}
                         <span
@@ -353,7 +417,7 @@ export function SweetsModule() {
                         active ? 'bg-crimson text-white' : 'bg-blush/70 text-ink'
                       )}
                     >
-                      {active ? 'Selected' : 'Select Platter'}
+                      {active ? t.sweets.selected : t.sweets.selectPlatter}
                       {active && <Check className="h-3.5 w-3.5" strokeWidth={2.5} />}
                     </span>
                   </button>
@@ -372,8 +436,8 @@ export function SweetsModule() {
               <div className="min-w-0 flex-1">
                 <p className="text-[11px] font-semibold text-taupe">
                   {canReview
-                    ? 'Ready to order • U.S. shipping calculated at DM confirmation.'
-                    : `Still need: ${missingSteps.join(', ')}`}
+                    ? t.sweets.readyToOrder
+                    : `${t.sweets.stillNeed} ${missingSteps.join(', ')}`}
                 </p>
                 <p className="mt-0.5 truncate text-xs font-semibold text-ink md:text-sm">
                   {previewText}
@@ -381,7 +445,7 @@ export function SweetsModule() {
               </div>
               <div className="flex flex-col gap-2.5 md:flex-row md:items-center md:gap-5">
                 <span className="font-serif text-xl font-bold text-crimson tabular-nums md:text-2xl whitespace-nowrap">
-                  {total > 0 ? `$${total}` : 'Select size'}
+                  {total > 0 ? `$${total}` : t.sweets.selectSizeHint}
                 </span>
                 <button
                   type="button"
@@ -398,14 +462,14 @@ export function SweetsModule() {
                   )}
                 >
                   <ShoppingBag className="h-4 w-4 shrink-0" />
-                  Review &amp; Place Order
+                  {t.sweets.reviewOrder}
                   <ChevronRight className="h-4 w-4 shrink-0" />
                 </button>
               </div>
             </div>
             {!canReview && (
               <p className="mt-2 text-center text-[11px] text-taupe md:text-left">
-                U.S. shipping calculated at DM confirmation.
+                {t.sweets.shippingNote}
               </p>
             )}
           </div>
@@ -415,7 +479,7 @@ export function SweetsModule() {
       <Drawer
         open={checkoutOpen}
         onClose={() => setCheckoutOpen(false)}
-        title={placed ? 'Order Confirmed' : 'Review DamGudSweets Order'}
+        title={placed ? t.sweets.orderConfirmed : t.sweets.reviewModalTitle}
         tone="crimson"
       >
         {placed ? (
@@ -423,9 +487,13 @@ export function SweetsModule() {
             <ConfirmBanner
               tone="crimson"
               icon={<PartyPopper className="h-6 w-6" />}
-              title="Order Received"
+              title={t.sweets.orderConfirmed}
               message={`Thanks ${name.trim().split(' ')[0]}! Copy your order summary below and DM it to @damgudsweets on Instagram to confirm.`}
             />
+            <div className="flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              {t.sweets.addedToFounder}
+            </div>
             <div className="rounded-2xl border border-dashed border-crimson/40 bg-white/90 p-4">
               <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-ink">
                 {dmSummary}
@@ -440,7 +508,7 @@ export function SweetsModule() {
               )}
             >
               <ClipboardCopy className="h-4 w-4" />
-              {copied ? 'Copied! Ready to paste in DM' : 'Copy Order Summary for DM'}
+              {copied ? t.sweets.copiedDm : t.sweets.copyDm}
             </button>
             <button
               type="button"
@@ -448,15 +516,15 @@ export function SweetsModule() {
               className="flex min-h-[46px] w-full items-center justify-center gap-2 rounded-full border border-linen bg-white/90 py-3 text-sm font-semibold text-ink transition-all hover:border-crimson/40 active:scale-[0.98]"
             >
               <RotateCcw className="h-4 w-4" />
-              Start a New Order
+              {t.sweets.newOrder}
             </button>
           </div>
         ) : (
           <div className="space-y-4">
             <div className="rounded-2xl border border-linen bg-white/90 p-4">
-              <p className="text-xs font-semibold text-taupe">Order Summary</p>
+              <p className="text-xs font-semibold text-taupe">{t.sweets.orderSummary}</p>
               <ul className="mt-2 space-y-1.5">
-                {orderLines.map((line) => (
+                {effectiveOrderLines.map((line) => (
                   <li key={line} className="flex gap-2 text-sm font-medium text-ink">
                     <Check className="mt-0.5 h-4 w-4 shrink-0 text-crimson" strokeWidth={2.5} />
                     <span>{line}</span>
@@ -464,17 +532,56 @@ export function SweetsModule() {
                 ))}
               </ul>
               <div className="mt-3 flex items-center justify-between border-t border-dashed border-linen pt-3">
-                <span className="font-serif text-lg font-semibold text-ink">Total</span>
+                <span className="font-serif text-lg font-semibold text-ink">{t.sweets.total}</span>
                 <span className="font-serif text-2xl font-bold text-crimson tabular-nums">
-                  ${total}
+                  ${effectiveTotal}
                 </span>
               </div>
               <p className="mt-1.5 text-[11px] text-taupe">
-                U.S. shipping calculated at DM confirmation.
+                {t.sweets.shippingNote}
               </p>
             </div>
 
-            <Field label="Your Name">
+            {/* One-tap Lip Gloss Cross-sell */}
+            <button
+              type="button"
+              aria-pressed={addGloss}
+              onClick={() => setAddGloss((prev) => !prev)}
+              className={cn(
+                'flex w-full items-center justify-between gap-3 rounded-2xl border p-3.5 text-left transition-all active:scale-[0.99]',
+                addGloss
+                  ? 'border-terracotta bg-blush/65 shadow-sm'
+                  : 'border-dashed border-terracotta/50 bg-white/80 hover:bg-blush/35'
+              )}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span
+                  aria-hidden="true"
+                  className="h-9 w-9 shrink-0 rounded-full border border-linen shadow-inner"
+                  style={{ backgroundColor: '#E4CDBB' }}
+                />
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-ink leading-snug">
+                    {t.sweets.crossSellTitle}
+                  </p>
+                  <p className="mt-0.5 text-[11px] text-taupe leading-snug">
+                    {t.sweets.crossSellSub}
+                  </p>
+                </div>
+              </div>
+              <span
+                className={cn(
+                  'shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-colors',
+                  addGloss
+                    ? 'bg-terracotta text-white'
+                    : 'bg-champagne text-ink border border-linen'
+                )}
+              >
+                {addGloss ? t.sweets.crossSellAdded : t.sweets.crossSellAdd}
+              </span>
+            </button>
+
+            <Field label={t.sweets.yourName}>
               <input
                 className={inputClass}
                 value={name}
@@ -486,13 +593,13 @@ export function SweetsModule() {
 
             <div>
               <span className="mb-1.5 block text-xs font-semibold text-taupe">
-                Delivery Option
+                {t.sweets.deliveryOption}
               </span>
               <div className="grid grid-cols-2 gap-2.5">
                 {(
                   [
-                    { id: 'pickup', label: 'HTX Local Pickup', icon: Store },
-                    { id: 'shipping', label: 'U.S. Shipping', icon: Truck },
+                    { id: 'pickup', label: t.sweets.pickup, icon: Store },
+                    { id: 'shipping', label: t.sweets.shipping, icon: Truck },
                   ] as const
                 ).map(({ id, label, icon: Icon }) => {
                   const active = fulfillment === id;
@@ -518,7 +625,7 @@ export function SweetsModule() {
             </div>
 
             {fulfillment === 'shipping' && (
-              <Field label="Shipping ZIP Code">
+              <Field label={t.sweets.zipCode}>
                 <input
                   className={inputClass}
                   value={zip}
@@ -528,7 +635,7 @@ export function SweetsModule() {
                 />
                 {zip.trim().length > 0 && !isValidUsZip(zip) && (
                   <p className="mt-1 text-xs font-medium text-crimson">
-                    Enter a valid 5-digit U.S. ZIP code.
+                    {t.sweets.zipError}
                   </p>
                 )}
               </Field>
@@ -537,7 +644,7 @@ export function SweetsModule() {
             <button
               type="button"
               disabled={!canConfirm}
-              onClick={() => setPlaced(true)}
+              onClick={handleConfirmOrder}
               className={cn(
                 'min-h-[48px] w-full rounded-full py-3.5 text-sm font-semibold text-white transition-all',
                 canConfirm
@@ -545,7 +652,7 @@ export function SweetsModule() {
                   : 'cursor-not-allowed bg-taupe/35'
               )}
             >
-              Confirm Order
+              {t.sweets.confirmOrder}
             </button>
           </div>
         )}

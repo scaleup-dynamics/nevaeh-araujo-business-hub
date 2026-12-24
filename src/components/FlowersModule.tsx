@@ -1,7 +1,9 @@
-import { useState } from 'react';
-import { CheckCircle2, ClipboardCopy, Flower2 } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { CheckCircle2, ClipboardCopy, Flower2, Sparkles } from 'lucide-react';
 import { BOUQUET_ADDONS, BOUQUET_SIZES, IMAGES } from '@/data/storefront';
 import { buildBouquetDmSummary } from '@/lib/storefrontLogic';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { useDemoStore } from '@/store/DemoStoreContext';
 import { cn } from '@/lib/utils';
 import {
   ConfirmBanner,
@@ -15,6 +17,8 @@ import {
 } from '@/components/ui';
 
 export function FlowersModule() {
+  const { t } = useLanguage();
+  const { soldOut, addRecord } = useDemoStore();
   const [sizeId, setSizeId] = useState<string>('');
   const [addons, setAddons] = useState<string[]>([]);
   const [drawerOpen, setDrawerOpen] = useState(false);
@@ -22,6 +26,14 @@ export function FlowersModule() {
   const [copied, setCopied] = useState(false);
   const [name, setName] = useState('');
   const [eventDate, setEventDate] = useState('');
+
+  const domeSoldOut = Boolean(soldOut['50-dome']);
+
+  useEffect(() => {
+    if (domeSoldOut && sizeId === '50') {
+      setSizeId('');
+    }
+  }, [domeSoldOut, sizeId]);
 
   const size = BOUQUET_SIZES.find((s) => s.id === sizeId) ?? null;
   const total = size ? size.price : 0;
@@ -32,6 +44,22 @@ export function FlowersModule() {
     name,
     eventDate,
   });
+
+  const handleSendInquiry = () => {
+    if (!size || name.trim().length < 2 || !eventDate) return;
+    const addonLabels = addons
+      .map((id) => BOUQUET_ADDONS.find((a) => a.id === id)?.label)
+      .filter(Boolean)
+      .join(', ');
+    addRecord({
+      kind: 'flowers',
+      customer: name.trim(),
+      summary: addonLabels ? `${size.label} + ${addonLabels}` : size.label,
+      meta: `Event Date: ${eventDate}`,
+      amount: total,
+    });
+    setSent(true);
+  };
 
   const reset = () => {
     setDrawerOpen(false);
@@ -59,7 +87,7 @@ export function FlowersModule() {
   return (
     <section id="flowers" className="section-scroll">
       <SectionHeading
-        eyebrow="Eternal Bouquets"
+        eyebrow={t.flowers.eyebrow}
         title="Sicily's Enchanted Flowers"
         handle="@sicilysenchantedflowers"
       />
@@ -74,20 +102,37 @@ export function FlowersModule() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-ink/20 to-transparent" />
           <p className="absolute bottom-4 left-4 right-4 text-xs font-medium leading-snug text-white md:bottom-6 md:left-6 md:right-6 md:text-sm">
-            Handcrafted Eternal Bouquets and Custom Event Arrangements.
+            {t.flowers.banner}
           </p>
         </div>
 
         <div className="ds-card-pad flex flex-col justify-between md:order-1">
           <div>
             <p className="mb-4 text-sm leading-relaxed text-taupe md:mb-5">
-              Design a custom satin-wrapped bouquet or preserved rose dome tailored for
-              birthdays, anniversaries, and Houston events.
+              {t.flowers.desc}
             </p>
-            <p className="mb-2.5 text-sm font-semibold text-ink">Rose Count</p>
+            <p className="mb-2.5 text-sm font-semibold text-ink">{t.flowers.roseCount}</p>
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-2.5">
               {BOUQUET_SIZES.map((s) => {
+                const isOut = s.id === '50' && domeSoldOut;
                 const active = sizeId === s.id;
+                if (isOut) {
+                  return (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled
+                      className="flex min-h-[54px] cursor-not-allowed items-center justify-between gap-1 rounded-2xl border border-linen bg-champagne/90 px-4 py-2.5 text-taupe/70 sm:min-h-[76px] sm:flex-col sm:justify-center sm:px-2"
+                    >
+                      <span className="text-xs font-semibold leading-tight line-through sm:text-center">
+                        {s.label}
+                      </span>
+                      <span className="rounded-full bg-ink/10 px-2 py-0.5 text-[10px] font-bold text-ink">
+                        {t.sweets.soldOut}
+                      </span>
+                    </button>
+                  );
+                }
                 return (
                   <button
                     key={s.id}
@@ -118,7 +163,7 @@ export function FlowersModule() {
             </div>
 
             <p className="mb-2.5 mt-5 text-sm font-semibold text-ink">
-              Ribbon &amp; Add-ons
+              {t.flowers.addons}
             </p>
             <div className="flex flex-wrap gap-2">
               {BOUQUET_ADDONS.map((addon) => (
@@ -143,8 +188,8 @@ export function FlowersModule() {
                 fallbackLabel="Roses"
               />
               <div className="text-xs leading-relaxed text-taupe">
-                <p className="font-semibold text-ink">50 Luxe Dome Preview</p>
-                <p>Velvet keepsake box finished with champagne satin ribbon.</p>
+                <p className="font-semibold text-ink">{t.flowers.domeTitle}</p>
+                <p>{t.flowers.domeDesc}</p>
               </div>
             </div>
 
@@ -163,7 +208,7 @@ export function FlowersModule() {
               )}
             >
               <Flower2 className="h-4 w-4 shrink-0" />
-              {size ? `Request Custom Bouquet (${size.label})` : 'Select a Rose Count to Start'}
+              {size ? `${t.flowers.requestPrefix} (${size.label})` : t.flowers.selectToStart}
             </button>
           </div>
         </div>
@@ -172,15 +217,19 @@ export function FlowersModule() {
       <Drawer
         open={drawerOpen}
         onClose={() => setDrawerOpen(false)}
-        title={sent ? 'Bouquet Request Ready' : 'Custom Bouquet Inquiry'}
+        title={sent ? t.flowers.modalSentTitle : t.flowers.modalTitle}
       >
         {sent ? (
           <div className="space-y-4">
             <ConfirmBanner
               icon={<CheckCircle2 className="h-6 w-6" />}
-              title="Inquiry Saved"
+              title={t.flowers.modalSentTitle}
               message={`Thank you ${name.trim().split(' ')[0]}! Copy your bouquet summary and DM @sicilysenchantedflowers to confirm your event date.`}
             />
+            <div className="flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              {t.sweets.addedToFounder}
+            </div>
             <div className="rounded-2xl border border-dashed border-linen bg-white/90 p-4">
               <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-ink">
                 {dmSummary}
@@ -195,14 +244,14 @@ export function FlowersModule() {
               )}
             >
               <ClipboardCopy className="h-4 w-4" />
-              {copied ? 'Copied! Ready to paste in DM' : 'Copy Bouquet Summary for DM'}
+              {copied ? t.sweets.copiedDm : t.flowers.copyBouquet}
             </button>
             <button
               type="button"
               onClick={reset}
               className="min-h-[46px] w-full rounded-full border border-linen bg-white/90 py-3 text-sm font-semibold text-ink transition-all hover:border-terracotta/60 active:scale-[0.98]"
             >
-              Design Another Bouquet
+              {t.flowers.designAnother}
             </button>
           </div>
         ) : (
@@ -231,7 +280,7 @@ export function FlowersModule() {
               </div>
             </div>
 
-            <Field label="Your Name">
+            <Field label={t.sweets.yourName}>
               <input
                 className={inputClass}
                 value={name}
@@ -241,7 +290,7 @@ export function FlowersModule() {
               />
             </Field>
 
-            <Field label="Event Date">
+            <Field label={t.flowers.eventDate}>
               <input
                 type="date"
                 className={inputClass}
@@ -253,7 +302,7 @@ export function FlowersModule() {
             <button
               type="button"
               disabled={name.trim().length < 2 || !eventDate}
-              onClick={() => setSent(true)}
+              onClick={handleSendInquiry}
               className={cn(
                 'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold text-white transition-all',
                 name.trim().length >= 2 && eventDate
@@ -262,7 +311,7 @@ export function FlowersModule() {
               )}
             >
               <Flower2 className="h-4 w-4" />
-              Request Custom Bouquet
+              {t.flowers.requestPrefix}
             </button>
           </div>
         )}

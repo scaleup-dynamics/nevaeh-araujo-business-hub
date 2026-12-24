@@ -143,12 +143,14 @@ export function Drawer({
   title,
   children,
   tone = 'default',
+  wide = false,
 }: {
   open: boolean;
   onClose: () => void;
   title: string;
   children: React.ReactNode;
   tone?: 'default' | 'crimson';
+  wide?: boolean;
 }) {
   const [visible, setVisible] = useState(open);
   const closeTimer = useRef<number | null>(null);
@@ -199,7 +201,8 @@ export function Drawer({
         aria-label={title}
         className={cn(
           'absolute inset-x-0 bottom-0 w-full max-h-[92vh] overflow-y-auto no-scrollbar rounded-t-[28px] border-t border-white/70 bg-champagne shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
-          'md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[calc(100%-3rem)] md:max-w-[540px] md:max-h-[90vh] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:border md:border-linen',
+          'md:inset-x-auto md:bottom-auto md:left-1/2 md:top-1/2 md:w-[calc(100%-3rem)] md:max-h-[90vh] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded-3xl md:border md:border-linen',
+          wide ? 'md:max-w-[820px]' : 'md:max-w-[540px]',
           open
             ? 'translate-y-0 md:-translate-y-1/2 md:scale-100 md:opacity-100'
             : 'translate-y-full md:-translate-y-[46%] md:scale-[0.97] md:opacity-0'

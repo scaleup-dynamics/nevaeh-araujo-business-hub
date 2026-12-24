@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
+import { CheckCircle2, LayoutDashboard } from 'lucide-react';
 import { Hero } from '@/components/Hero';
 import { SweetsModule } from '@/components/SweetsModule';
 import { HairModule } from '@/components/HairModule';
@@ -7,8 +7,13 @@ import { FlowersModule } from '@/components/FlowersModule';
 import { GlossModule } from '@/components/GlossModule';
 import { BottomNav, CATEGORY_TABS, CategoryTabs } from '@/components/Navigation';
 import { CollabForm } from '@/components/CollabForm';
+import { StoryReviewsSection } from '@/components/StoryReviewsSection';
+import { FaqSection } from '@/components/FaqSection';
+import { FounderDashboardModal } from '@/components/FounderDashboardModal';
 import { Drawer } from '@/components/ui';
 import { SOCIALS, type BrandFilter } from '@/data/storefront';
+import { LanguageProvider, useLanguage } from '@/i18n/LanguageContext';
+import { DemoStoreProvider, useDemoStore } from '@/store/DemoStoreContext';
 import { cn } from '@/lib/utils';
 
 const VISIBLE_SECTIONS: Record<BrandFilter, string[]> = {
@@ -19,12 +24,58 @@ const VISIBLE_SECTIONS: Record<BrandFilter, string[]> = {
   gloss: ['gloss'],
 };
 
-export default function App() {
+function parseBudgetEstimate(range: string): number {
+  if (range.includes('1,000')) return 1000;
+  if (range.includes('500 to')) return 500;
+  if (range.includes('250 to')) return 250;
+  return 200;
+}
+
+function LanguageToggle() {
+  const { lang, setLang } = useLanguage();
+  return (
+    <div
+      role="group"
+      aria-label="Language switch"
+      className="inline-flex shrink-0 items-center rounded-full border border-linen bg-white/90 p-0.5 text-[10px] font-bold"
+    >
+      {(['en', 'es'] as const).map((code) => {
+        const active = lang === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            aria-pressed={active}
+            onClick={() => setLang(code)}
+            className={cn(
+              'min-h-[26px] rounded-full px-2 py-0.5 uppercase transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta',
+              active ? 'bg-ink text-white' : 'text-taupe hover:text-ink'
+            )}
+          >
+            {code}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function AppShell() {
+  const { t } = useLanguage();
+  const { addRecord, liveCount } = useDemoStore();
   const [filter, setFilter] = useState<BrandFilter>('all');
   const [collabDrawerOpen, setCollabDrawerOpen] = useState(false);
+  const [founderOpen, setFounderOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const visible = VISIBLE_SECTIONS[filter];
+  const navLabels: Record<BrandFilter, string> = {
+    all: t.nav.all,
+    sweets: t.nav.sweets,
+    hair: t.nav.hair,
+    flowers: t.nav.flowers,
+    gloss: t.nav.gloss,
+  };
 
   useEffect(() => {
     if (!toast) return;
@@ -58,7 +109,7 @@ export default function App() {
       <div className="app-shell relative min-h-screen w-full bg-champagne">
         {/* Full-bleed sticky header aligned to 1120px container */}
         <header className="sticky top-0 z-50 w-full border-b border-linen/80 bg-champagne/92 py-3 backdrop-blur-md md:py-3.5 lg:py-4">
-          <div className="ds-container flex items-center justify-between gap-2 md:gap-3 lg:gap-8">
+          <div className="ds-container flex items-center justify-between gap-2 md:gap-3 lg:gap-6">
             <button
               type="button"
               onClick={() => handleCategorySelect('all')}
@@ -70,7 +121,7 @@ export default function App() {
             {/* Tablet & Desktop Horizontal Text Nav */}
             <nav
               aria-label="Primary brand navigation"
-              className="hidden md:flex md:items-center md:gap-3 lg:gap-6"
+              className="hidden md:flex md:items-center md:gap-3 lg:gap-5"
             >
               {CATEGORY_TABS.map((tab) => {
                 const isActive = filter === tab.id;
@@ -85,7 +136,7 @@ export default function App() {
                       isActive ? 'font-semibold text-ink' : 'text-taupe hover:text-ink'
                     )}
                   >
-                    {tab.label}
+                    {navLabels[tab.id]}
                     <span
                       aria-hidden="true"
                       className={cn(
@@ -98,24 +149,37 @@ export default function App() {
               })}
             </nav>
 
-            {/* Mobile Status Pill */}
-            <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-linen bg-white/85 px-2.5 py-1 text-[10px] font-semibold text-ink whitespace-nowrap md:hidden">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-              HTX • Taking Bookings &amp; Orders
-            </span>
-
-            {/* Tablet & Desktop Status + Primary CTA */}
-            <div className="hidden md:flex md:shrink-0 md:items-center md:gap-3 lg:gap-5">
-              <span className="hidden items-center gap-1.5 whitespace-nowrap text-xs font-medium text-taupe xl:inline-flex">
+            {/* Mobile Utility Controls */}
+            <div className="flex shrink-0 items-center gap-1.5 md:hidden">
+              <LanguageToggle />
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-linen bg-white/85 px-2 py-1 text-[10px] font-semibold text-ink whitespace-nowrap">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true" />
-                HTX • Taking Bookings &amp; Orders
+                HTX
               </span>
+            </div>
+
+            {/* Tablet & Desktop Utility Controls + Primary CTA */}
+            <div className="hidden md:flex md:shrink-0 md:items-center md:gap-2.5 lg:gap-3">
+              <LanguageToggle />
+              <button
+                type="button"
+                onClick={() => setFounderOpen(true)}
+                className="hidden min-h-[38px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-linen bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-ink transition-all hover:border-terracotta/70 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta lg:inline-flex"
+              >
+                <LayoutDashboard className="h-3.5 w-3.5 shrink-0 text-terracotta" />
+                <span>{t.nav.founderView}</span>
+                {liveCount > 0 && (
+                  <span className="inline-flex h-4 min-w-[16px] items-center justify-center rounded-full bg-emerald-600 px-1 text-[10px] font-bold text-white tabular-nums">
+                    {liveCount}
+                  </span>
+                )}
+              </button>
               <button
                 type="button"
                 onClick={() => setCollabDrawerOpen(true)}
                 className="min-h-[36px] shrink-0 whitespace-nowrap rounded-full bg-ink px-3.5 py-2 text-[11px] font-semibold text-white shadow-sm transition-all hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 lg:min-h-[40px] lg:px-5 lg:text-xs"
               >
-                Promos &amp; Collabs
+                {t.nav.promos}
               </button>
             </div>
           </div>
@@ -130,6 +194,7 @@ export default function App() {
                 onSweetsAction={goSweets}
                 onCollabAction={() => setCollabDrawerOpen(true)}
                 onSelectBrand={handleCategorySelect}
+                onOpenFounder={() => setFounderOpen(true)}
               />
             </div>
           )}
@@ -158,8 +223,15 @@ export default function App() {
             </div>
           )}
 
+          {filter === 'all' && (
+            <div className="animate-section-in space-y-8 md:space-y-12 lg:space-y-16">
+              <StoryReviewsSection />
+              <FaqSection />
+            </div>
+          )}
+
           <p className="border-t border-linen/70 pt-5 text-center text-[11px] font-medium text-taupe/80 md:hidden">
-            Designed for Nevaeh Araujo • Houston, TX
+            {t.footer.credit}
           </p>
         </main>
 
@@ -171,19 +243,19 @@ export default function App() {
                 NEVAEH ARAUJO
               </p>
               <p className="mt-1 text-xs font-medium text-taupe">
-                Latina &amp; Mother-Daughter Owned • Houston, TX • Se Habla Español
+                {t.footer.tagline}
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-4 lg:gap-6">
-              {CATEGORY_TABS.filter((t) => t.id !== 'all').map((tab) => (
+              {CATEGORY_TABS.filter((item) => item.id !== 'all').map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => handleCategorySelect(tab.id)}
                   className="text-xs font-semibold text-taupe transition-colors hover:text-ink whitespace-nowrap"
                 >
-                  {tab.label}
+                  {navLabels[tab.id]}
                 </button>
               ))}
             </div>
@@ -203,7 +275,7 @@ export default function App() {
                 ))}
               </div>
               <p className="mt-1.5 text-[11px] font-medium text-taupe/75">
-                Designed for Nevaeh Araujo • Houston, TX
+                {t.footer.credit}
               </p>
             </div>
           </div>
@@ -214,18 +286,31 @@ export default function App() {
         <Drawer
           open={collabDrawerOpen}
           onClose={() => setCollabDrawerOpen(false)}
-          title="Promos, Collabs & Events"
+          title={t.gloss.collabsTitle}
         >
           <p className="mb-4 text-sm leading-relaxed text-taupe">
-            Reach Nevaeh&apos;s 2.3K+ engaged Houston audience across DamGudSweets, Hair
-            &amp; Beauty, Eternal Flowers, and Lip Gloss.
+            {t.gloss.collabsDesc}
           </p>
           <CollabForm
             onSuccess={(brand) =>
               showToast(`Collab inquiry sent for ${brand}`)
             }
+            onSubmitDetails={(info) =>
+              addRecord({
+                kind: 'collab',
+                customer: info.brandName,
+                summary: `${info.collabType} • ${info.budget}`,
+                meta: info.contact,
+                amount: parseBudgetEstimate(info.budget),
+              })
+            }
           />
         </Drawer>
+
+        <FounderDashboardModal
+          open={founderOpen}
+          onClose={() => setFounderOpen(false)}
+        />
 
         {toast && (
           <div
@@ -241,5 +326,15 @@ export default function App() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <DemoStoreProvider>
+        <AppShell />
+      </DemoStoreProvider>
+    </LanguageProvider>
   );
 }

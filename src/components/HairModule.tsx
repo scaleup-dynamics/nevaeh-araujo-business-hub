@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarCheck, CheckCircle2, ClipboardCopy, Clock } from 'lucide-react';
+import { CalendarCheck, CheckCircle2, ClipboardCopy, Clock, Sparkles } from 'lucide-react';
 import { HAIR_SERVICES, IMAGES, TIME_SLOTS } from '@/data/storefront';
 import {
   buildHairDmSummary,
@@ -7,6 +7,8 @@ import {
   formatDay,
   nextDays,
 } from '@/lib/storefrontLogic';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { useDemoStore } from '@/store/DemoStoreContext';
 import { cn } from '@/lib/utils';
 import {
   ConfirmBanner,
@@ -26,6 +28,8 @@ interface BookingState {
 }
 
 export function HairModule() {
+  const { t } = useLanguage();
+  const { addRecord } = useDemoStore();
   const [drawerServiceId, setDrawerServiceId] = useState<string | null>(null);
   const [selectedDay, setSelectedDay] = useState<Date | null>(null);
   const [selectedTime, setSelectedTime] = useState<string | null>(null);
@@ -57,6 +61,23 @@ export function HairModule() {
     setCopied(false);
   };
 
+  const confirmAppointment = () => {
+    if (!drawerService || !selectedDay || !selectedTime) return;
+    addRecord({
+      kind: 'hair',
+      customer: clientName.trim() || 'Guest Client',
+      summary: drawerService.name,
+      meta: `${formatDay(selectedDay)} • ${selectedTime} • ${drawerService.duration}`,
+      amount: drawerService.price,
+    });
+    setBooking({
+      serviceId: drawerService.id,
+      dateKey: selectedDay.toDateString(),
+      time: selectedTime,
+      clientName,
+    });
+  };
+
   const dmSummary =
     booking && confirmedService && confirmedDate
       ? buildHairDmSummary({
@@ -81,7 +102,7 @@ export function HairModule() {
   return (
     <section id="hair" className="section-scroll">
       <SectionHeading
-        eyebrow="Cosmetology Studio"
+        eyebrow={t.hair.eyebrow}
         title="Hair & Beauty"
         handle="@nevaeh_funkyzen"
       />
@@ -97,11 +118,10 @@ export function HairModule() {
           <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />
           <div className="absolute inset-x-0 bottom-0 p-4 md:p-6 lg:p-8">
             <h3 className="ds-h3 font-semibold text-white">
-              Licensed Houston Cosmetology Studio
+              {t.hair.studioTitle}
             </h3>
             <p className="mt-1 max-w-lg text-xs leading-relaxed text-white/90 md:text-sm">
-              Private salon chair specializing in silk presses, hydration care, dimensional
-              colour, and event styling.
+              {t.hair.studioDesc}
             </p>
           </div>
         </GlassCard>
@@ -139,7 +159,7 @@ export function HairModule() {
               onClick={() => openDrawer(service.id)}
               className="min-h-[42px] w-full rounded-full bg-ink px-4 py-2.5 text-xs font-semibold text-white whitespace-nowrap transition-all hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink"
             >
-              Request Appointment
+              {t.hair.requestAppt}
             </button>
           </GlassCard>
         ))}
@@ -148,15 +168,19 @@ export function HairModule() {
       <Drawer
         open={Boolean(drawerService)}
         onClose={closeDrawer}
-        title={booking ? 'Appointment Requested' : 'Select Date & Time'}
+        title={booking ? t.hair.apptRequested : t.hair.selectDateTime}
       >
         {booking && confirmedService && confirmedDate ? (
           <div className="space-y-4">
             <ConfirmBanner
               icon={<CheckCircle2 className="h-6 w-6" />}
-              title="You are on the list"
+              title={t.hair.apptRequested}
               message={`${confirmedService.name} on ${formatDay(confirmedDate)}, ${formatDateLine(confirmedDate)} at ${booking.time}. Send your summary to @nevaeh_funkyzen on Instagram to finalize your chair.`}
             />
+            <div className="flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              {t.sweets.addedToFounder}
+            </div>
             <div className="rounded-2xl border border-dashed border-linen bg-white/90 p-4">
               <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-ink">
                 {dmSummary}
@@ -171,14 +195,14 @@ export function HairModule() {
               )}
             >
               <ClipboardCopy className="h-4 w-4" />
-              {copied ? 'Copied! Ready to paste in DM' : 'Copy Request for DM'}
+              {copied ? t.sweets.copiedDm : t.hair.copyRequest}
             </button>
             <button
               type="button"
               onClick={closeDrawer}
               className="min-h-[46px] w-full rounded-full border border-linen bg-white/90 py-3 text-sm font-semibold text-ink transition-all hover:border-terracotta/60 active:scale-[0.98]"
             >
-              Done
+              {t.hair.done}
             </button>
           </div>
         ) : drawerService ? (
@@ -192,7 +216,7 @@ export function HairModule() {
 
             <div>
               <p className="mb-2 text-xs font-semibold text-taupe">
-                Pick a Day (Next 7 Days)
+                {t.hair.pickDay}
               </p>
               <div className="flex gap-2 overflow-x-auto no-scrollbar pb-1">
                 {days.map((day, idx) => {
@@ -223,7 +247,7 @@ export function HairModule() {
             </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold text-taupe">Pick a Time Slot</p>
+              <p className="mb-2 text-xs font-semibold text-taupe">{t.hair.pickTime}</p>
               <div className="grid grid-cols-3 gap-2">
                 {TIME_SLOTS.map((slot) => {
                   const active = selectedTime === slot;
@@ -247,7 +271,7 @@ export function HairModule() {
               </div>
             </div>
 
-            <Field label="Your Name (Optional)">
+            <Field label={t.hair.yourNameOpt}>
               <input
                 className={inputClass}
                 value={clientName}
@@ -260,16 +284,7 @@ export function HairModule() {
             <button
               type="button"
               disabled={!selectedDay || !selectedTime}
-              onClick={() =>
-                selectedDay &&
-                selectedTime &&
-                setBooking({
-                  serviceId: drawerService.id,
-                  dateKey: selectedDay.toDateString(),
-                  time: selectedTime,
-                  clientName,
-                })
-              }
+              onClick={confirmAppointment}
               className={cn(
                 'flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full py-3.5 text-sm font-semibold text-white transition-all',
                 selectedDay && selectedTime
@@ -278,7 +293,7 @@ export function HairModule() {
               )}
             >
               <CalendarCheck className="h-4 w-4" />
-              Confirm Appointment
+              {t.hair.confirmAppt}
             </button>
           </div>
         ) : null}

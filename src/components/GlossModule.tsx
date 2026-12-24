@@ -6,6 +6,7 @@ import {
   Minus,
   Plus,
   ShoppingBag,
+  Sparkles,
 } from 'lucide-react';
 import { GLOSSES, IMAGES } from '@/data/storefront';
 import {
@@ -14,6 +15,8 @@ import {
   calculateGlossBagTotal,
   type GlossBagItem,
 } from '@/lib/storefrontLogic';
+import { useLanguage } from '@/i18n/LanguageContext';
+import { useDemoStore } from '@/store/DemoStoreContext';
 import { cn } from '@/lib/utils';
 import { CollabForm } from '@/components/CollabForm';
 import {
@@ -26,11 +29,20 @@ import {
   inputClass,
 } from '@/components/ui';
 
+function parseBudgetEstimate(range: string): number {
+  if (range.includes('1,000')) return 1000;
+  if (range.includes('500 to')) return 500;
+  if (range.includes('250 to')) return 250;
+  return 200;
+}
+
 export function GlossModule({
   onCollabToast,
 }: {
   onCollabToast?: (message: string) => void;
 }) {
+  const { t } = useLanguage();
+  const { soldOut, addRecord } = useDemoStore();
   const [bag, setBag] = useState<GlossBagItem[]>([]);
   const [bagOpen, setBagOpen] = useState(false);
   const [buyerName, setBuyerName] = useState('');
@@ -42,6 +54,7 @@ export function GlossModule({
   const dmSummary = buildGlossBagDmSummary(bag, buyerName);
 
   const addToBag = (id: string) => {
+    if (id === 'rose-nectar' && soldOut['rose-nectar']) return;
     setBag((prev) => {
       const existing = prev.find((item) => item.id === id);
       if (existing) {
@@ -67,6 +80,25 @@ export function GlossModule({
     );
   };
 
+  const handleConfirmGloss = () => {
+    if (bag.length === 0) return;
+    const summaryText = bag
+      .map((item) => {
+        const product = GLOSSES.find((g) => g.id === item.id);
+        return product ? `${item.qty}x ${product.name}` : null;
+      })
+      .filter(Boolean)
+      .join(', ');
+    addRecord({
+      kind: 'gloss',
+      customer: buyerName.trim() || 'Guest Client',
+      summary: summaryText,
+      meta: 'U.S. Shipping / HTX Pickup',
+      amount: bagTotal,
+    });
+    setConfirmed(true);
+  };
+
   const copySummary = async () => {
     try {
       await navigator.clipboard.writeText(dmSummary);
@@ -86,8 +118,8 @@ export function GlossModule({
   return (
     <section id="gloss" className="section-scroll">
       <SectionHeading
-        eyebrow="The Collection"
-        title="Lip Gloss"
+        eyebrow={t.gloss.eyebrow}
+        title={t.nav.gloss}
         handle="@damgudkisses"
       />
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:items-stretch lg:gap-8">
@@ -103,6 +135,7 @@ export function GlossModule({
             <div className="divide-y divide-linen/80">
               {GLOSSES.map((gloss) => {
                 const inBagQty = bag.find((item) => item.id === gloss.id)?.qty ?? 0;
+                const isOut = gloss.id === 'rose-nectar' && Boolean(soldOut['rose-nectar']);
                 return (
                   <div
                     key={gloss.id}
@@ -127,15 +160,25 @@ export function GlossModule({
                       <span className="font-serif text-lg font-bold text-ink tabular-nums">
                         ${gloss.price}
                       </span>
-                      <button
-                        type="button"
-                        aria-label={`Add ${gloss.name} to bag`}
-                        onClick={() => addToBag(gloss.id)}
-                        className="flex min-h-[38px] items-center gap-1.5 rounded-full bg-terracotta px-3.5 py-2 text-[11px] font-semibold text-white whitespace-nowrap transition-all hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
-                      >
-                        <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
-                        {inBagQty > 0 ? `Add (${inBagQty})` : 'Quick Add'}
-                      </button>
+                      {isOut ? (
+                        <button
+                          type="button"
+                          disabled
+                          className="min-h-[38px] cursor-not-allowed rounded-full border border-linen bg-champagne px-3.5 py-2 text-[11px] font-semibold text-taupe whitespace-nowrap"
+                        >
+                          {t.sweets.soldOut}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          aria-label={`Add ${gloss.name} to bag`}
+                          onClick={() => addToBag(gloss.id)}
+                          className="flex min-h-[38px] items-center gap-1.5 rounded-full bg-terracotta px-3.5 py-2 text-[11px] font-semibold text-white whitespace-nowrap transition-all hover:opacity-90 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-terracotta"
+                        >
+                          <ShoppingBag className="h-3.5 w-3.5 shrink-0" />
+                          {inBagQty > 0 ? t.gloss.addCount(inBagQty) : t.gloss.quickAdd}
+                        </button>
+                      )}
                     </div>
                   </div>
                 );
@@ -154,7 +197,7 @@ export function GlossModule({
                 >
                   <span className="inline-flex items-center gap-2">
                     <ShoppingBag className="h-4 w-4" />
-                    View Gloss Bag ({bagCount})
+                    {t.gloss.viewBag(bagCount)}
                   </span>
                   <span className="font-serif text-base font-bold tabular-nums">
                     ${bagTotal}
@@ -163,7 +206,7 @@ export function GlossModule({
               )}
 
               <p className="text-[11px] text-taupe">
-                U.S. shipping calculated at DM confirmation.
+                {t.gloss.shippingNote}
               </p>
             </div>
           </div>
@@ -180,22 +223,30 @@ export function GlossModule({
               </div>
               <div>
                 <h3 className="ds-h3 font-semibold text-ink">
-                  Brand Promos, Collabs &amp; Events
+                  {t.gloss.collabsTitle}
                 </h3>
                 <p className="mt-0.5 text-xs font-medium text-taupe">
-                  2.3K+ engaged Houston audience across four brands
+                  {t.gloss.collabsSub}
                 </p>
               </div>
             </div>
             <p className="mt-3 mb-5 text-sm leading-relaxed text-taupe">
-              Partner with Nevaeh for IG reel promos, Houston event appearances, and custom
-              bundle collaborations.
+              {t.gloss.collabsDesc}
             </p>
           </div>
 
           <CollabForm
             onSuccess={(brand) =>
               onCollabToast?.(`Collab inquiry received for ${brand}`)
+            }
+            onSubmitDetails={(info) =>
+              addRecord({
+                kind: 'collab',
+                customer: info.brandName,
+                summary: `${info.collabType} • ${info.budget}`,
+                meta: info.contact,
+                amount: parseBudgetEstimate(info.budget),
+              })
             }
           />
         </GlassCard>
@@ -204,15 +255,19 @@ export function GlossModule({
       <Drawer
         open={bagOpen}
         onClose={closeBag}
-        title={confirmed ? 'Gloss Order Ready' : 'Lip Gloss Bag'}
+        title={confirmed ? t.gloss.orderReady : t.gloss.bagTitle}
       >
         {confirmed ? (
           <div className="space-y-4">
             <ConfirmBanner
               icon={<CheckCircle2 className="h-6 w-6" />}
-              title="Order Summary Ready"
+              title={t.gloss.orderReady}
               message="Copy your lip gloss order below and send it via DM to @damgudkisses to confirm shipping or pickup."
             />
+            <div className="flex items-center justify-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-[11px] font-semibold text-emerald-800">
+              <Sparkles className="h-3.5 w-3.5 shrink-0" />
+              {t.sweets.addedToFounder}
+            </div>
             <div className="rounded-2xl border border-dashed border-linen bg-white/90 p-4">
               <p className="whitespace-pre-line text-sm font-medium leading-relaxed text-ink">
                 {dmSummary}
@@ -227,7 +282,7 @@ export function GlossModule({
               )}
             >
               <ClipboardCopy className="h-4 w-4" />
-              {copied ? 'Copied! Ready to paste in DM' : 'Copy Order Summary for DM'}
+              {copied ? t.sweets.copiedDm : t.sweets.copyDm}
             </button>
             <button
               type="button"
@@ -238,14 +293,14 @@ export function GlossModule({
               }}
               className="min-h-[46px] w-full rounded-full border border-linen bg-white/90 py-3 text-sm font-semibold text-ink transition-all hover:border-terracotta/60 active:scale-[0.98]"
             >
-              Clear Bag &amp; Done
+              {t.gloss.clearDone}
             </button>
           </div>
         ) : (
           <div className="space-y-4">
             {bag.length === 0 ? (
               <p className="py-6 text-center text-sm text-taupe">
-                Your lip gloss bag is empty.
+                {t.gloss.emptyBag}
               </p>
             ) : (
               <>
@@ -293,16 +348,16 @@ export function GlossModule({
                 </div>
 
                 <div className="flex items-center justify-between px-1">
-                  <span className="font-serif text-lg font-semibold text-ink">Total</span>
+                  <span className="font-serif text-lg font-semibold text-ink">{t.sweets.total}</span>
                   <span className="font-serif text-2xl font-bold text-ink tabular-nums">
                     ${bagTotal}
                   </span>
                 </div>
                 <p className="text-[11px] text-taupe">
-                  U.S. shipping calculated at DM confirmation.
+                  {t.gloss.shippingNote}
                 </p>
 
-                <Field label="Your Name (Optional)">
+                <Field label={t.hair.yourNameOpt}>
                   <input
                     className={inputClass}
                     value={buyerName}
@@ -314,10 +369,10 @@ export function GlossModule({
 
                 <button
                   type="button"
-                  onClick={() => setConfirmed(true)}
+                  onClick={handleConfirmGloss}
                   className="min-h-[48px] w-full rounded-full bg-ink py-3.5 text-sm font-semibold text-white shadow-md transition-all hover:opacity-90 active:scale-[0.98]"
                 >
-                  Confirm Gloss Order
+                  {t.gloss.confirmGloss}
                 </button>
               </>
             )}

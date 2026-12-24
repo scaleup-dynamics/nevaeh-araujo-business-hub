@@ -10,11 +10,14 @@ Built as a Vite + React + TypeScript + Tailwind app (originally created in [Goog
 ├── index.html          # Vite entry
 ├── package.json
 ├── vite.config.ts
+├── vercel.json         # framework + build command + output dir + SPA rewrite
 ├── metadata.json       # project name + description
 ├── public/assets/      # images served at runtime
 ├── src/
-│   ├── components/     # Hero, Navigation, Hair/Gloss/Flowers/Sweets modules, CollabForm
+│   ├── components/     # Hero, Navigation, Hair/Gloss/Flowers/Sweets, Story & Reviews, FAQ, Founder Dashboard, CollabForm
 │   ├── data/           # storefront data
+│   ├── store/          # demo store state
+│   ├── i18n/           # language context
 │   ├── lib/            # storefront logic + tests
 │   └── assets/images/  # source images (copied into build)
 ├── Nevaeh.jpg          # source portraits
