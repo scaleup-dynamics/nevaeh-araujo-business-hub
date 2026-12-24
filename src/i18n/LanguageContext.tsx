@@ -168,6 +168,10 @@ interface CopyShape {
     liveTag: string;
     sampleTag: string;
     clearDemo: string;
+    pinNote: string;
+    pinPlaceholder: string;
+    pinUnlock: string;
+    pinError: string;
   };
   footer: {
     tagline: string;
@@ -390,10 +394,14 @@ const EN: CopyShape = {
     liveTag: 'Just Submitted',
     sampleTag: 'Sample',
     clearDemo: 'Reset Sample',
+    pinNote: 'This view is private. Enter the 4-digit PIN to open the founder dashboard.',
+    pinPlaceholder: '4-digit PIN',
+    pinUnlock: 'Unlock',
+    pinError: 'Incorrect PIN. Please try again.',
   },
   footer: {
     tagline: 'Latina & Mother-Daughter Owned • Houston, TX • Se Habla Español',
-    credit: 'Designed for Nevaeh Araujo • Houston, TX',
+    credit: '© 2026 Nevaeh Araujo. All rights reserved. Developed by Arbab',
   },
 };
 
@@ -612,10 +620,14 @@ const ES: CopyShape = {
     liveTag: 'Nuevo en Vivo',
     sampleTag: 'Ejemplo',
     clearDemo: 'Restablecer',
+    pinNote: 'Esta vista es privada. Ingresa el PIN de 4 dígitos para abrir el panel de la fundadora.',
+    pinPlaceholder: 'PIN de 4 dígitos',
+    pinUnlock: 'Abrir',
+    pinError: 'PIN incorrecto. Inténtalo de nuevo.',
   },
   footer: {
     tagline: 'Negocio Latino de Madre e Hija • Houston, TX • Se Habla Español',
-    credit: 'Diseñado para Nevaeh Araujo • Houston, TX',
+    credit: '© 2026 Nevaeh Araujo. Todos los derechos reservados. Desarrollado por Arbab',
   },
 };
 

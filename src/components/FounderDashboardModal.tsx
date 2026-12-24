@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   CalendarCheck,
   Candy,
   Flower2,
   Handshake,
+  Lock,
   RotateCcw,
   ShoppingBag,
   Sparkles,
@@ -71,6 +72,31 @@ export function FounderDashboardModal({
     useDemoStore();
   const [tab, setTab] = useState<FilterTab>('all');
 
+  // PIN gate: only the founder can open the dashboard (PIN set for launch).
+  const [pinUnlocked, setPinUnlocked] = useState(false);
+  const [pinValue, setPinValue] = useState('');
+  const [pinError, setPinError] = useState(false);
+
+  // Re-lock whenever the drawer closes so the PIN is asked for every visit.
+  useEffect(() => {
+    if (!open) {
+      setPinUnlocked(false);
+      setPinError(false);
+    }
+  }, [open]);
+
+  const handleUnlock = (e: FormEvent) => {
+    e.preventDefault();
+    if (pinValue === '2026') {
+      setPinUnlocked(true);
+      setPinValue('');
+      setPinError(false);
+    } else {
+      setPinError(true);
+      setPinValue('');
+    }
+  };
+
   const openOrdersCount = records.filter(
     (r) => (r.kind === 'sweets' || r.kind === 'gloss' || r.kind === 'flowers') && r.status !== 'Completed'
   ).length;
@@ -90,6 +116,50 @@ export function FounderDashboardModal({
     { id: 'flowers', label: t.nav.flowersShort },
     { id: 'collab', label: t.founder.collabs },
   ];
+
+  if (!pinUnlocked) {
+    return (
+      <Drawer open={open} onClose={onClose} title={t.founder.title} wide>
+        <div className="flex flex-col items-center gap-4 px-2 py-6 text-center sm:py-10">
+          <span className="flex h-14 w-14 items-center justify-center rounded-full bg-blush">
+            <Lock className="h-6 w-6 text-terracotta" aria-hidden="true" />
+          </span>
+          <div className="space-y-1.5">
+            <h2 className="font-serif text-xl font-bold text-ink">{t.founder.title}</h2>
+            <p className="mx-auto max-w-sm text-sm leading-relaxed text-taupe">{t.founder.pinNote}</p>
+          </div>
+          <form onSubmit={handleUnlock} className="flex w-full max-w-[240px] flex-col items-center gap-3">
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="off"
+              autoFocus
+              maxLength={4}
+              value={pinValue}
+              onChange={(e) => {
+                setPinValue(e.target.value.replace(/\D/g, '').slice(0, 4));
+                setPinError(false);
+              }}
+              placeholder={t.founder.pinPlaceholder}
+              aria-label={t.founder.pinPlaceholder}
+              aria-invalid={pinError}
+              className="w-full rounded-full border border-linen bg-champagne px-5 py-3 text-center text-lg font-semibold tracking-[0.5em] text-ink outline-none transition focus:border-terracotta focus:ring-2 focus:ring-terracotta/25"
+            />
+            {pinError && (
+              <p role="alert" className="text-xs font-semibold text-crimson">{t.founder.pinError}</p>
+            )}
+            <button
+              type="submit"
+              disabled={pinValue.length !== 4}
+              className="w-full rounded-full bg-ink px-6 py-3 text-sm font-semibold text-champagne transition hover:bg-taupe disabled:cursor-not-allowed disabled:opacity-45"
+            >
+              {t.founder.pinUnlock}
+            </button>
+          </form>
+        </div>
+      </Drawer>
+    );
+  }
 
   return (
     <Drawer open={open} onClose={onClose} title={t.founder.title} wide>
