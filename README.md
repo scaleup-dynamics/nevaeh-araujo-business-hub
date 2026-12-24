@@ -2,20 +2,23 @@
 
 Unified digital flagship for every Nevaeh Araujo brand: order chamoy candy from DamGudSweets, book Houston hair services, design Eternal Bouquets, and shop lip gloss. One hub instead of four separate destinations.
 
+Built as a Vite + React + TypeScript + Tailwind app (originally created in [Google AI Studio](https://ai.studio/apps/15f44054-89ab-478e-9ad4-8f06d6afe6b4)).
+
 ## Structure
 
 ```
-Nevaeh-Araujo-business-hub/
-├── Nevaeh.jpg              # source portraits
-├── Nevaeh-portrait.jpg
-└── nevaeh-araujo-site/     # the site: Vite + React + TypeScript + Tailwind
-    ├── index.html
-    ├── package.json
-    ├── public/assets/      # images
-    └── src/
-        ├── components/     # Hero, Navigation, Hair/Gloss/Flowers/Sweets modules, CollabForm
-        ├── data/           # storefront data
-        └── lib/            # storefront logic + tests
+├── index.html          # Vite entry
+├── package.json
+├── vite.config.ts
+├── metadata.json       # project name + description
+├── public/assets/      # images served at runtime
+├── src/
+│   ├── components/     # Hero, Navigation, Hair/Gloss/Flowers/Sweets modules, CollabForm
+│   ├── data/           # storefront data
+│   ├── lib/            # storefront logic + tests
+│   └── assets/images/  # source images (copied into build)
+├── Nevaeh.jpg          # source portraits
+└── Nevaeh-portrait.jpg
 ```
 
 ## Run locally
@@ -23,7 +26,6 @@ Nevaeh-Araujo-business-hub/
 Prerequisites: Node.js
 
 ```
-cd nevaeh-araujo-site
 npm install
 ```
 
@@ -37,11 +39,10 @@ npm run lint       # type check
 
 ## Deploy to Vercel
 
-The site lives in a subfolder, so set this in your Vercel project:
+The project sits at the repo root, so a plain import works with default settings:
 
 | Setting | Value |
 |---|---|
-| **Root Directory** | `nevaeh-araujo-site` |
 | Framework Preset | Vite (auto-detected) |
 | Build Command | `npm run build` |
 | Output Directory | `dist` |
