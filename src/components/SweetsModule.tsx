@@ -208,6 +208,7 @@ export function SweetsModule() {
                 src={IMAGES.sweets}
                 alt="Chamoy chili-coated gummy candies in a crystal cup beside fresh mango and lime"
                 className="h-44 w-full object-cover md:h-full"
+                loading="lazy"
                 fallbackLabel="DamGudSweets Chamoy Candy"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/20 to-transparent" />

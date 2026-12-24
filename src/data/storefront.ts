@@ -54,14 +54,14 @@ export interface GlossProduct {
 }
 
 export const IMAGES = {
-  portrait: '/assets/aistudio/Nevaeh_d27b8382.jpg',
-  portraitWide: '/assets/aistudio/Nevaeh-portrait_fa911496.jpg',
-  storyPortrait: '/assets/aistudio/Nevaeh-portrait2.jpg',
-  sweets: '/src/assets/images/damgudsweets_chamoy_candy_1798145719732.jpg',
-  hair: '/src/assets/images/hair_silk_press_studio_1798145720423.jpg',
-  flowers: '/src/assets/images/sicilys_eternal_bouquet_1798145722550.jpg',
-  flowersDome: '/src/assets/images/eternal_rose_dome_box_1798145721482.jpg',
-  gloss: '/src/assets/images/luxury_lip_gloss_duo_1798145722916.jpg',
+  portrait: '/assets/aistudio/Nevaeh_d27b8382.webp',
+  portraitWide: '/assets/aistudio/Nevaeh-portrait_fa911496.webp',
+  storyPortrait: '/assets/aistudio/Nevaeh-portrait2.webp',
+  sweets: '/src/assets/images/damgudsweets_chamoy_candy_1798145719732.webp',
+  hair: '/src/assets/images/hair_silk_press_studio_1798145720423.webp',
+  flowers: '/src/assets/images/sicilys_eternal_bouquet_1798145722550.webp',
+  flowersDome: '/src/assets/images/eternal_rose_dome_box_1798145721482.webp',
+  gloss: '/src/assets/images/luxury_lip_gloss_duo_1798145722916.webp',
 } as const;
 
 export const SOCIALS: SocialLink[] = [
