@@ -56,6 +56,7 @@ export interface GlossProduct {
 export const IMAGES = {
   portrait: '/assets/aistudio/Nevaeh_d27b8382.jpg',
   portraitWide: '/assets/aistudio/Nevaeh-portrait_fa911496.jpg',
+  storyPortrait: '/assets/aistudio/Nevaeh-portrait2.jpg',
   sweets: '/src/assets/images/damgudsweets_chamoy_candy_1798145719732.jpg',
   hair: '/src/assets/images/hair_silk_press_studio_1798145720423.jpg',
   flowers: '/src/assets/images/sicilys_eternal_bouquet_1798145722550.jpg',

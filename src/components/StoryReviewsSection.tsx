@@ -14,8 +14,8 @@ export function StoryReviewsSection() {
         <GlassCard className="overflow-hidden md:grid md:grid-cols-[1.02fr_0.98fr] md:items-stretch">
           <div className="relative">
             <EditorialImage
-              src={IMAGES.portraitWide}
-              alt="Nevaeh Araujo smiling in her Houston studio surrounded by blush roses"
+              src={IMAGES.storyPortrait}
+              alt="Nevaeh Araujo smiling in a white blazer beside white hydrangeas in her Houston studio"
               className="aspect-[16/10] w-full object-cover object-[50%_15%] md:h-full md:aspect-auto"
               loading="lazy"
               fallbackLabel="Nevaeh Araujo Story"
