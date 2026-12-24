@@ -401,7 +401,7 @@ const EN: CopyShape = {
   },
   footer: {
     tagline: 'Latina & Mother-Daughter Owned • Houston, TX • Se Habla Español',
-    credit: '© 2026 Nevaeh Araujo. All rights reserved. Developed by Arbab',
+    credit: '© 2026 Nevaeh Araujo. All rights reserved. Made with ❤️ by Arbab',
   },
 };
 
@@ -627,7 +627,7 @@ const ES: CopyShape = {
   },
   footer: {
     tagline: 'Negocio Latino de Madre e Hija • Houston, TX • Se Habla Español',
-    credit: '© 2026 Nevaeh Araujo. Todos los derechos reservados. Desarrollado por Arbab',
+    credit: '© 2026 Nevaeh Araujo. Todos los derechos reservados. Hecho con ❤️ por Arbab',
   },
 };
 
