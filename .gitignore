@@ -1,0 +1,18 @@
+# AI Studio tooling internals
+.aistudio/
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+
+# Local env files (real keys live here, never commit)
+.env
+.env.local
+.env.*.local
+
+# OS junk
+.DS_Store
+Thumbs.db
+*.log

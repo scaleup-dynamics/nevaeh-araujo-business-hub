@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@theme {
+  --color-champagne: #faf6f2;
+  --color-ink: #1e1815;
+  --color-taupe: #6e5d55;
+  --color-terracotta: #c86d51;
+  --color-blush: #f4e3dc;
+  --color-crimson: #b8332a;
+  --color-linen: #e8ddd5;
+
+  --font-serif: "Playfair Display", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+
+  --animate-drawer-up: drawerUp 0.34s cubic-bezier(0.32, 0.72, 0, 1) both;
+  --animate-fade-in: fadeIn 0.22s ease-out both;
+  --animate-section-in: sectionIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-toast-in: toastIn 0.28s cubic-bezier(0.32, 0.72, 0, 1) both;
+
+  @keyframes drawerUp {
+    0% {
+      transform: translateY(100%);
+    }
+    100% {
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes sectionIn {
+    0% {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes toastIn {
+    0% {
+      opacity: 0;
+      transform: translateY(14px) scale(0.96);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
+}
+
+body {
+  background-color: #faf6f2;
+  color: #1e1815;
+  font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: none;
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Shared Responsive Design System Tokens & Utilities */
+@layer components {
+  .ds-container {
+    width: 100%;
+    max-width: 1120px;
+    margin-inline: auto;
+    padding-inline: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .ds-container {
+      padding-inline: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-container {
+      padding-inline: 36px;
+    }
+  }
+
+  .ds-display {
+    font-family: var(--font-serif);
+    font-size: 27px;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+  }
+
+  @media (min-width: 768px) {
+    .ds-display {
+      font-size: 32px;
+      line-height: 1.08;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-display {
+      font-size: 42px;
+      line-height: 1.05;
+    }
+  }
+
+  .ds-h2 {
+    font-family: var(--font-serif);
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  @media (min-width: 768px) {
+    .ds-h2 {
+      font-size: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-h2 {
+      font-size: 28px;
+    }
+  }
+
+  .ds-h3 {
+    font-family: var(--font-serif);
+    font-size: 18px;
+    line-height: 1.25;
+  }
+
+  @media (min-width: 768px) {
+    .ds-h3 {
+      font-size: 20px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-h3 {
+      font-size: 22px;
+    }
+  }
+
+  .ds-card-pad {
+    padding: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .ds-card-pad {
+      padding: 24px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-card-pad {
+      padding: 32px;
+    }
+  }
+
+  .ds-card-radius {
+    border-radius: 16px;
+  }
+
+  @media (min-width: 768px) {
+    .ds-card-radius {
+      border-radius: 20px;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .ds-card-radius {
+      border-radius: 24px;
+    }
+  }
+}
+
+.app-shell {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.section-scroll {
+  scroll-margin-top: 96px;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
